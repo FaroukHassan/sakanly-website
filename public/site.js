@@ -1,6 +1,7 @@
 // sakanly.com — menu, live availability from the Sakanly system, and enquiry forms
 (() => {
   const API = window.SAKANLY_API || 'https://propos-production-e3ff566d.up.railway.app/api/public/site';
+  const PHOTO = (id, thumb) => `${API.replace(/\/site$/, '')}/photo/${id}${thumb ? '?size=thumb' : ''}`;
   const WA = '971565913200';
   const ar = document.documentElement.lang === 'ar';
   const T = ar ? {
@@ -8,13 +9,13 @@
     PARTITION: 'غرفة خاصة', ROOM: 'غرفة', BED: 'سرير', STUDIO: 'استوديو', apt: 'شقة', deposit: 'تأمين', viewing: 'احجز معاينة', ask: 'واتساب',
     none: 'لا توجد غرف متاحة بهذا الاختيار الآن. راسلنا على واتساب ونبلغك أول ما تتوفر غرفة.', noHomes: 'كل البيوت محجوزة حالياً. راسلنا على واتساب بتواريخك.',
     err: 'تعذّر تحميل الأماكن المتاحة الآن. راسلنا على واتساب.', bed: 'غرفة نوم', beds: 'غرف نوم', studio: 'استوديو', bath: 'حمام', book: 'احجز مباشرة', airbnb: 'Airbnb', booking: 'Booking.com',
-    perMonth: 'للشهر', sending: 'جارٍ الإرسال…', sendErr: 'تعذّر الإرسال، حاول مرة أخرى أو راسلنا على واتساب.', all: 'الكل', waRoom: 'مرحباً سكنلي، أسأل عن', waHome: 'مرحباً سكنلي، أسأل عن بيت عطلات في',
+    perMonth: 'للشهر', photos: 'صور', sending: 'جارٍ الإرسال…', sendErr: 'تعذّر الإرسال، حاول مرة أخرى أو راسلنا على واتساب.', all: 'الكل', waRoom: 'مرحباً سكنلي، أسأل عن', waHome: 'مرحباً سكنلي، أسأل عن بيت عطلات في',
   } : {
     month: '/ month', night: '/ night', from: 'From', now: 'Available now', availableFrom: 'Available from', ladies: 'Ladies only', mix: 'Mixed', men: 'Men only', family: 'Family',
     PARTITION: 'Private room', ROOM: 'Room', BED: 'Bed space', STUDIO: 'Studio', apt: 'Apartment', deposit: 'deposit', viewing: 'Book a viewing', ask: 'WhatsApp',
     none: 'Nothing matches right now. Message us on WhatsApp and we will tell you as soon as a room frees up.', noHomes: 'All our homes are booked right now. Send us your dates on WhatsApp.',
     err: 'We could not load what is available right now. Please message us on WhatsApp.', bed: 'bedroom', beds: 'bedrooms', studio: 'Studio', bath: 'bath', book: 'Book direct', airbnb: 'Airbnb', booking: 'Booking.com',
-    perMonth: 'per month', sending: 'Sending…', sendErr: 'Could not send. Please try again or message us on WhatsApp.', all: 'All', waRoom: 'Hi Sakanly, I am asking about', waHome: 'Hi Sakanly, I am asking about a holiday home in',
+    perMonth: 'per month', photos: 'photos', sending: 'Sending…', sendErr: 'Could not send. Please try again or message us on WhatsApp.', all: 'All', waRoom: 'Hi Sakanly, I am asking about', waHome: 'Hi Sakanly, I am asking about a holiday home in',
   };
   const fmt = n => Number(n || 0).toLocaleString(ar ? 'ar-AE-u-nu-latn' : 'en-AE', { maximumFractionDigits: 0 });
   const aed = n => (ar ? `${fmt(n)} درهم` : `AED ${fmt(n)}`);
@@ -71,7 +72,9 @@
     const title = `${T[r.kind] || T.ROOM} ${esc(r.code)}`;
     const where = `${T.apt} ${esc(r.apartment)} · ${esc(r.building)}${r.area ? `, ${esc(r.area)}` : ''}`;
     const when = r.availableFrom ? `<span class="tag">${T.availableFrom} ${day(r.availableFrom)}</span>` : `<span class="tag now">${T.now}</span>`;
-    return `<article class="card room">
+    const pic = r.photos && r.photos.length
+      ? `<button class="room-pic" data-gallery='${esc(JSON.stringify(r.photos))}' data-gtitle="${esc(title)}" aria-label="${T.photos}"><img src="${PHOTO(r.photos[0], true)}" alt="${esc(title)}" loading="lazy"><span>${r.photos.length} ${T.photos}</span></button>` : '';
+    return `<article class="card room${pic ? ' has-pic' : ''}">${pic}
       <div class="room-top"><div><h3>${title}</h3><div class="where">${where}</div></div></div>
       <div class="price">${aed(r.price)} <small>${T.month}</small></div>
       <div class="tags">${occTag(r.occupancy)}${when}${r.deposit ? `<span class="tag">${T.deposit} ${aed(r.deposit)}</span>` : ''}</div>
@@ -119,7 +122,10 @@
         const size = h.bedrooms ? `${h.bedrooms} ${h.bedrooms > 1 ? T.beds : T.bed}` : T.studio;
         const title = `${size} · ${esc(h.building)}`;
         const rate = h.nightlyRate ? `<div class="price">${T.from} ${aed(h.nightlyRate)} <small>${T.night}</small></div>` : h.monthlyRent ? `<div class="price">${aed(h.monthlyRent)} <small>${T.month}</small></div>` : '';
-        return `<article class="card home-card"><div class="art">${homeArt}</div><div class="body">
+        const art = h.photos && h.photos.length
+          ? `<button class="art photo" data-gallery='${esc(JSON.stringify(h.photos))}' data-gtitle="${esc(title)}"><img src="${PHOTO(h.photos[0], true)}" alt="${esc(title)}" loading="lazy"><span>${h.photos.length} ${T.photos}</span></button>`
+          : `<div class="art">${homeArt}</div>`;
+        return `<article class="card home-card">${art}<div class="body">
           <h3>${title}</h3><div class="where small muted">${esc(h.area || 'Dubai')}${h.bathrooms ? ` · ${h.bathrooms} ${T.bath}` : ''}</div>
           ${rate}${h.amenities ? `<div class="small muted">${esc(h.amenities)}</div>` : ''}
           <div class="btns" style="margin-top:auto">
@@ -134,6 +140,26 @@
       const b = e.target.closest('[data-home]'); if (!b) return;
       openModal(b.dataset.title, JSON.parse(b.dataset.home), 'stay');
     });
+  });
+
+  // photo gallery (rooms and homes)
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-gallery]'); if (!g) return;
+    const ids = JSON.parse(g.dataset.gallery); let i = 0;
+    const box = document.createElement('div');
+    box.className = 'lightbox';
+    box.innerHTML = `<button class="lb-x" aria-label="×">×</button><button class="lb-prev" aria-label="‹">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-next" aria-label="›">›</button>`;
+    const img = box.querySelector('img'); const cap = box.querySelector('figcaption');
+    const show = () => { img.src = PHOTO(ids[i]); cap.textContent = `${g.dataset.gtitle} · ${i + 1} / ${ids.length}`; };
+    const close = () => { box.remove(); document.removeEventListener('keydown', key); };
+    const key = ev => { if (ev.key === 'Escape') close(); if (ev.key === 'ArrowRight') { i = (i + 1) % ids.length; show(); } if (ev.key === 'ArrowLeft') { i = (i - 1 + ids.length) % ids.length; show(); } };
+    box.addEventListener('click', ev => {
+      if (ev.target.closest('.lb-next')) { i = (i + 1) % ids.length; show(); }
+      else if (ev.target.closest('.lb-prev')) { i = (i - 1 + ids.length) % ids.length; show(); }
+      else if (ev.target === box || ev.target.closest('.lb-x')) close();
+    });
+    document.addEventListener('keydown', key);
+    document.body.appendChild(box); show();
   });
 
   // live counter on the home page
