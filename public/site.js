@@ -5,13 +5,13 @@
   const WA = '971565913200';
   const ar = document.documentElement.lang === 'ar';
   const T = ar ? {
-    month: 'شهرياً', night: 'لليلة', from: 'من', now: 'متاحة الآن', availableFrom: 'متاحة من', ladies: 'للسيدات فقط', mix: 'مختلط', men: 'للرجال', family: 'عائلات',
+    month: 'شهرياً', single: 'للفرد', couples: 'للزوجين', night: 'لليلة', from: 'من', now: 'متاحة الآن', availableFrom: 'متاحة من', ladies: 'للسيدات فقط', mix: 'مختلط', men: 'للرجال', family: 'عائلات',
     PARTITION: 'غرفة خاصة', ROOM: 'غرفة', BED: 'سرير', STUDIO: 'استوديو', apt: 'شقة', deposit: 'تأمين', viewing: 'احجز معاينة', ask: 'واتساب',
     none: 'لا توجد غرف متاحة بهذا الاختيار الآن. راسلنا على واتساب ونبلغك أول ما تتوفر غرفة.', noHomes: 'كل البيوت محجوزة حالياً. راسلنا على واتساب بتواريخك.',
     err: 'تعذّر تحميل الأماكن المتاحة الآن. راسلنا على واتساب.', bed: 'غرفة نوم', beds: 'غرف نوم', studio: 'استوديو', bath: 'حمام', book: 'احجز مباشرة', airbnb: 'Airbnb', booking: 'Booking.com',
     perMonth: 'للشهر', photos: 'صور', sending: 'جارٍ الإرسال…', sendErr: 'تعذّر الإرسال، حاول مرة أخرى أو راسلنا على واتساب.', all: 'الكل', waRoom: 'مرحباً سكنلي، أسأل عن', waHome: 'مرحباً سكنلي، أسأل عن بيت عطلات في',
   } : {
-    month: '/ month', night: '/ night', from: 'From', now: 'Available now', availableFrom: 'Available from', ladies: 'Ladies only', mix: 'Mixed', men: 'Men only', family: 'Family',
+    month: '/ month', single: 'single', couples: 'Couples', night: '/ night', from: 'From', now: 'Available now', availableFrom: 'Available from', ladies: 'Ladies only', mix: 'Mixed', men: 'Men only', family: 'Family',
     PARTITION: 'Private room', ROOM: 'Room', BED: 'Bed space', STUDIO: 'Studio', apt: 'Apartment', deposit: 'deposit', viewing: 'Book a viewing', ask: 'WhatsApp',
     none: 'Nothing matches right now. Message us on WhatsApp and we will tell you as soon as a room frees up.', noHomes: 'All our homes are booked right now. Send us your dates on WhatsApp.',
     err: 'We could not load what is available right now. Please message us on WhatsApp.', bed: 'bedroom', beds: 'bedrooms', studio: 'Studio', bath: 'bath', book: 'Book direct', airbnb: 'Airbnb', booking: 'Booking.com',
@@ -76,7 +76,8 @@
       ? `<button class="room-pic" data-gallery='${esc(JSON.stringify(r.photos))}' data-gtitle="${esc(title)}" aria-label="${T.photos}"><img src="${PHOTO(r.photos[0], true)}" alt="${esc(title)}" loading="lazy"><span>${r.photos.length} ${T.photos}</span></button>` : '';
     return `<article class="card room${pic ? ' has-pic' : ''}">${pic}
       <div class="room-top"><div><h3>${title}</h3><div class="where">${where}</div></div></div>
-      <div class="price">${aed(r.price)} <small>${T.month}</small></div>
+      <div class="price">${aed(r.price)} <small>${T.month}${r.coupleRate ? ` · ${T.single}` : ''}</small></div>
+      ${r.coupleRate ? `<div class="couple-price">${T.couples} <b>${aed(r.coupleRate)}</b> <small>${T.month}</small></div>` : ''}
       <div class="tags">${occTag(r.occupancy)}${when}${r.deposit ? `<span class="tag">${T.deposit} ${aed(r.deposit)}</span>` : ''}</div>
       ${r.amenities ? `<div class="small muted">${esc(r.amenities)}</div>` : ''}
       <div class="btns"><button class="btn btn-primary" data-room='${esc(JSON.stringify({ building: r.building, room: `${r.code} · ${T.apt} ${r.apartment}`, price: r.price }))}' data-title="${esc(`${title} · ${where}`)}">${T.viewing}</button>

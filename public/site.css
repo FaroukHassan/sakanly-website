@@ -297,3 +297,6 @@ html[lang="ar"] .foot h4 { letter-spacing: 0; font-size: 16px; }
   .saka-stats > div:nth-child(3) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .saka-msg, .saka-typing i { animation: none; } }
+
+.couple-price { font-size: 14px; color: var(--ink-3); margin-top: -4px; }
+.couple-price b { color: var(--navy); }
