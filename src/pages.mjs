@@ -2,7 +2,7 @@
 import { L, href, wa, icon, arrow, leadForm, cta, PHONE, EMAIL } from './layout.mjs';
 
 // Sukna's mark: a little house with a spark, in the brand colours
-const sakaMark = '<svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#c9a46a"/><path d="M11 29V19l9-7 9 7v10" stroke="#101e37" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 29v-5h6v5" stroke="#101e37" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 6l1.2 3 3 1.2-3 1.2L30 14.4l-1.2-3-3-1.2 3-1.2z" fill="#fff"/></svg>';
+const sakaMark = '<svg viewBox="0 0 40 40" width="44" height="44" fill="none"><rect width="40" height="40" rx="12" fill="#c9a46a"/><path d="M11 29V19l9-7 9 7v10" stroke="#101e37" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 29v-5h6v5" stroke="#101e37" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 6l1.2 3 3 1.2-3 1.2L30 14.4l-1.2-3-3-1.2 3-1.2z" fill="#fff"/></svg>';
 const sendIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const heroArt = `<svg viewBox="0 0 420 430" fill="none" aria-hidden="true">
   <rect x="40" y="70" width="150" height="330" rx="75" fill="#1b2b4b"/>
