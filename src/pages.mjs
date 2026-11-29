@@ -1,6 +1,9 @@
 // website/src/pages.mjs — every page of sakanly.com, English and Arabic side by side
 import { L, href, wa, icon, arrow, leadForm, cta, PHONE, EMAIL } from './layout.mjs';
 
+// Sukna's mark: a little house with a spark, in the brand colours
+const sakaMark = '<svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#c9a46a"/><path d="M11 29V19l9-7 9 7v10" stroke="#101e37" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 29v-5h6v5" stroke="#101e37" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 6l1.2 3 3 1.2-3 1.2L30 14.4l-1.2-3-3-1.2 3-1.2z" fill="#fff"/></svg>';
+const sendIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const heroArt = `<svg viewBox="0 0 420 430" fill="none" aria-hidden="true">
   <rect x="40" y="70" width="150" height="330" rx="75" fill="#1b2b4b"/>
   <rect x="60" y="92" width="110" height="160" rx="55" fill="#c9a46a" opacity=".9"/>
@@ -60,22 +63,36 @@ export const pages = [
     body: lang => {
       const t = L(lang);
       return `
-<section class="hero"><div class="wrap">
-  <div>
+<section class="hero saka-hero" data-saka><div class="wrap">
+  <div class="saka-top">
     <div class="eyebrow">${t('Sakanly Real Estate · Dubai', 'سكنلي للعقارات · دبي')}</div>
-    <h1>${t('Your home, <em>evolved.</em>', 'منزلك، <em>بشكل أفضل.</em>')}</h1>
-    <p class="lead">${t('Furnished homes and rooms across Dubai, ready to move into, with everything sorted. For a night, a month or a year.', 'بيوت وغرف مفروشة في أنحاء دبي، جاهزة للسكن وكل شيء مرتّب. لليلة أو شهر أو سنة.')}</p>
-    <div class="finder" role="navigation" aria-label="${t('What are you looking for?', 'عن ماذا تبحث؟')}">
-      <a href="${href(lang, '/stays/')}"><b>${t('A holiday stay', 'إقامة عطلة')}</b><span>${t('Nights and weeks', 'بالليلة والأسبوع')}</span></a>
-      <a href="${href(lang, '/shared-living/')}"><b>${t('A room', 'غرفة')}</b><span>${t('Bills included', 'شامل الفواتير')}</span></a>
-      <a href="${href(lang, '/rent/')}"><b>${t('A home to rent', 'منزل للإيجار')}</b><span>${t('1–12 months', 'من شهر إلى سنة')}</span></a>
-    </div>
-    <div class="stat-row" style="margin-top:28px" data-live-wrap>
-      <div><b data-live-count>—</b><span>${t('rooms free right now', 'غرفة متاحة الآن')}</span></div>
-      <div><b>${t('AR · EN', 'عربي · EN')}</b><span>${t('team on WhatsApp', 'فريق على واتساب')}</span></div>
-    </div>
+    <h1>${t('Tell <em>Sukna</em> what you’re looking for.', 'أخبر <em>سكنة</em> عمّا تبحث عنه.')}</h1>
+    <p class="lead">${t('Sukna is Sakanly’s AI search. Describe the room or home you want in your own words, and Sukna finds what’s free right now, with real prices.', 'سكنة هي مساعدة البحث الذكية من سكنلي. صف الغرفة أو البيت الذي تريده بكلماتك، وستجد لك سكنة المتاح الآن وبأسعار حقيقية.')}</p>
   </div>
-  <div class="hero-art">${heroArt}</div>
+  <form class="saka-box" role="search" autocomplete="off">
+    <span class="saka-avatar" aria-hidden="true">${sakaMark}</span>
+    <label class="sr" for="saka-q">${t('Ask Sukna', 'اسأل سكنة')}</label>
+    <input id="saka-q" name="q" type="search" maxlength="300" enterkeyhint="search" placeholder="${t('e.g. A partition in TECOM under AED 2,000 for ladies', 'مثلاً: بارتيشن في تيكوم أقل من 2,000 درهم للبنات')}" data-ph="${t('A master room with a balcony from December|A bed space, mixed, around AED 1,000|A studio in Business Bay|A one-bedroom for 6 months|A holiday home for a weekend', 'ماستر روم ببلكونة من ديسمبر|سرير في سكن مختلط بحدود 1,000 درهم|استوديو في الخليج التجاري|شقة غرفة وصالة لمدة 6 أشهر|بيت عطلات لنهاية الأسبوع')}">
+    <button class="btn btn-sand saka-go" type="submit" aria-label="${t('Search', 'ابحث')}"><span>${t('Ask Sukna', 'اسأل سكنة')}</span>${sendIcon}</button>
+  </form>
+  <div class="saka-chips" aria-label="${t('Popular searches', 'عمليات بحث شائعة')}">
+    ${[
+      [t('Partition', 'بارتيشن'), t('A partition room', 'غرفة بارتيشن')],
+      [t('Master room', 'ماستر روم'), t('A master room with private bathroom', 'ماستر روم بحمام خاص')],
+      [t('Bed space', 'سرير'), t('A bed space', 'سرير في سكن مشترك')],
+      [t('Studio', 'استوديو'), t('A studio apartment', 'شقة استوديو')],
+      [t('1 Bedroom', 'غرفة وصالة'), t('A one-bedroom apartment', 'شقة غرفة وصالة')],
+      [t('Ladies only', 'للسيدات فقط'), t('A room for ladies only', 'غرفة في سكن للسيدات فقط')],
+      [t('Under AED 2,000', 'أقل من 2,000 درهم'), t('A room under AED 2,000', 'غرفة أقل من 2,000 درهم')],
+      [t('Holiday stay', 'إقامة عطلة'), t('A holiday home by the night', 'بيت عطلات بالليلة')],
+    ].map(([label, q]) => `<button type="button" class="chip" data-q="${q}">${label}</button>`).join('')}
+  </div>
+  <div class="saka-thread" aria-live="polite"></div>
+  <div class="stat-row saka-stats" data-live-wrap>
+    <div><b data-live-count>—</b><span>${t('rooms free right now', 'غرفة متاحة الآن')}</span></div>
+    <div><b>${t('Live', 'مباشر')}</b><span>${t('from our system', 'من نظامنا')}</span></div>
+    <div><b>${t('AR · EN', 'عربي · EN')}</b><span>${t('ask in either', 'اسأل بأي لغة')}</span></div>
+  </div>
 </div></section>
 
 <section class="block"><div class="wrap">

@@ -243,3 +243,57 @@ html[lang="ar"] .foot h4 { letter-spacing: 0; font-size: 16px; }
 .lightbox button { background: rgba(255,255,255,.12); color: #fff; border: 0; width: 48px; height: 48px; border-radius: 50%; font-size: 28px; cursor: pointer; flex: none; }
 .lightbox .lb-x { position: absolute; top: 16px; inset-inline-end: 16px; }
 @media (max-width: 620px) { .lightbox .lb-prev, .lightbox .lb-next { position: absolute; bottom: 20px; } .lightbox .lb-prev { inset-inline-start: 20px; } .lightbox .lb-next { inset-inline-end: 20px; } }
+
+/* ── Sukna: AI search on the home page ── */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.saka-hero .wrap { display: block; max-width: 920px; text-align: center; padding: 76px 0 72px; }
+.saka-hero::before { content: ''; position: absolute; width: 640px; height: 640px; inset-inline-start: 50%; top: -360px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(201,164,106,.22), transparent); pointer-events: none; }
+[dir=rtl] .saka-hero::before { transform: translateX(50%); }
+.saka-top h1 { margin-inline: auto; max-width: 15ch; }
+.saka-top .lead { margin-inline: auto; max-width: 60ch; }
+.saka-box { margin: 34px auto 0; display: flex; align-items: center; gap: 10px; background: #fff; color: var(--ink); border-radius: 22px; padding: 8px; max-width: 760px; box-shadow: 0 24px 60px rgba(0,0,0,.32), 0 0 0 1px rgba(201,164,106,.35); transition: box-shadow .2s; }
+.saka-box:focus-within { box-shadow: 0 24px 60px rgba(0,0,0,.32), 0 0 0 3px var(--sand); }
+.saka-avatar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.saka-avatar svg { width: 44px; height: 44px; }
+.saka-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; padding: 14px 4px; color: var(--ink); }
+.saka-box input::-webkit-search-cancel-button { display: none; }
+.saka-go { flex: none; display: inline-flex; align-items: center; gap: 8px; border-radius: 16px; padding: 14px 20px; }
+[dir=rtl] .saka-go svg { transform: scaleX(-1); }
+.saka-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px auto 0; max-width: 760px; }
+.saka-chips .chip { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; transition: background .15s, border-color .15s; }
+.saka-chips .chip:hover { background: rgba(201,164,106,.2); border-color: var(--sand); }
+.saka-stats { justify-content: center; margin-top: 30px; }
+.saka-thread { text-align: start; max-width: 1100px; margin: 0 auto; }
+.saka-thread:not(:empty) { margin-top: 34px; }
+.saka-msg { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; animation: saka-in .3s ease both; }
+.saka-msg.me { justify-content: flex-end; }
+.saka-msg .bubble { border-radius: 18px; padding: 12px 16px; font-size: 16px; line-height: 1.6; max-width: 640px; }
+.saka-msg.me .bubble { background: var(--sand); color: var(--navy); border-end-end-radius: 6px; font-weight: 500; }
+.saka-msg.bot .bubble { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #fff; border-end-start-radius: 6px; }
+.saka-msg.bot .saka-avatar, .saka-msg.bot .saka-avatar svg { width: 36px; height: 36px; }
+.saka-msg .who { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sand); margin-bottom: 2px; }
+.saka-typing { display: inline-flex; gap: 5px; padding: 6px 2px; }
+.saka-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--sand); animation: saka-dot 1s infinite ease-in-out; }
+.saka-typing i:nth-child(2) { animation-delay: .15s; } .saka-typing i:nth-child(3) { animation-delay: .3s; }
+.saka-results { margin: 6px 0 10px; }
+.saka-results .card { color: var(--ink); text-align: start; }
+.saka-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.saka-pills span { font-size: 12.5px; background: rgba(201,164,106,.18); color: var(--sand-2); border-radius: 999px; padding: 3px 10px; }
+.saka-more { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 4px; }
+.saka-more .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.3); }
+.saka-more .btn:hover { border-color: var(--sand); color: var(--sand); }
+@keyframes saka-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes saka-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+@media (max-width: 700px) {
+  .saka-hero .wrap { padding: 44px 0 52px; }
+  .saka-box { border-radius: 18px; padding: 6px; }
+  .saka-avatar, .saka-avatar svg { width: 36px; height: 36px; }
+  .saka-box input { font-size: 16px; padding: 12px 2px; }
+  .saka-go { padding: 12px 14px; } .saka-go span { display: none; }
+  .saka-chips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; scrollbar-width: none; }
+  .saka-chips .chip { flex: none; }
+  .saka-msg .bubble { font-size: 15px; }
+  .saka-stats { gap: 28px; }
+  .saka-stats > div:nth-child(3) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .saka-msg, .saka-typing i { animation: none; } }

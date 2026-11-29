@@ -166,4 +166,114 @@
   document.querySelectorAll('[data-live-count]').forEach(async el => {
     try { const rooms = await fetch(`${API}/rooms`).then(r => r.json()); el.textContent = rooms.length; } catch { el.closest('[data-live-wrap]')?.remove(); }
   });
+
+  // ── Sukna (سكنة): the AI search on the home page
+  const BOT = ar ? 'سكنة' : 'Sukna';
+  const S = ar ? {
+    thinking: 'تبحث سكنة…', err: 'تعذّر الوصول إلى سكنة الآن. راسلنا على واتساب وسنساعدك فوراً.', more: n => `و${n} خيار آخر`,
+    refine: 'ضيّق البحث:', cheaper: 'أرخص', ladies: 'للسيدات فقط', now: 'جاهز الآن', master: 'ماستر روم', withBath: 'بحمام خاص', studio: 'استوديو',
+    waAsk: q => `مرحباً سكنلي، أبحث عن: ${q}`, waBtn: 'اسأل الفريق على واتساب', reset: 'بحث جديد', homeTitle: 'بيت عطلات', flat: 'شقة', bedrooms: n => n ? `${n} غرفة نوم` : 'استوديو',
+  } : {
+    thinking: 'Sukna is searching…', err: 'Sukna can’t be reached right now. Message us on WhatsApp and we’ll help straight away.', more: n => `and ${n} more`,
+    refine: 'Narrow it down:', cheaper: 'Cheaper', ladies: 'Ladies only', now: 'Ready now', master: 'Master room', withBath: 'Private bathroom', studio: 'Studio',
+    waAsk: q => `Hi Sakanly, I’m looking for: ${q}`, waBtn: 'Ask the team on WhatsApp', reset: 'New search', homeTitle: 'Holiday home', flat: 'Apartment', bedrooms: n => n ? `${n} bedroom${n > 1 ? 's' : ''}` : 'Studio',
+  };
+  const unitCard = h => {
+    const size = S.bedrooms(h.bedrooms);
+    const title = `${size} · ${esc(h.building)}`;
+    const home = h.listing === 'home';
+    const rate = home && h.nightlyRate ? `<div class="price">${T.from} ${aed(h.nightlyRate)} <small>${T.night}</small></div>` : h.monthlyRent ? `<div class="price">${aed(h.monthlyRent)} <small>${T.month}</small></div>` : '';
+    const art = h.photos && h.photos.length
+      ? `<button class="art photo" data-gallery='${esc(JSON.stringify(h.photos))}' data-gtitle="${esc(title)}"><img src="${PHOTO(h.photos[0], true)}" alt="${esc(title)}" loading="lazy"><span>${h.photos.length} ${T.photos}</span></button>`
+      : `<div class="art">${homeArt}</div>`;
+    return `<article class="card home-card">${art}<div class="body">
+      <div class="small muted">${home ? S.homeTitle : S.flat}</div><h3>${title}</h3><div class="where small muted">${esc(h.area || 'Dubai')}${h.bathrooms ? ` · ${h.bathrooms} ${T.bath}` : ''}</div>
+      ${rate}${h.amenities ? `<div class="small muted">${esc(h.amenities)}</div>` : ''}
+      <div class="btns" style="margin-top:auto">
+        <button class="btn btn-primary btn-sm" data-home='${esc(JSON.stringify({ home: `${size} · ${h.building}${h.apartment ? ` · ${h.apartment}` : ''}`, area: h.area || '' }))}' data-title="${esc(title)}" data-kind="${home ? 'stay' : 'rent'}">${home ? T.book : T.viewing}</button>
+        <a class="btn btn-sm" target="_blank" rel="noopener" href="${wa(`${home ? T.waHome : T.waRoom} ${size}, ${h.building}`)}">${T.ask}</a>
+      </div></div></article>`;
+  };
+  document.querySelectorAll('[data-saka]').forEach(hero => {
+    const form = hero.querySelector('.saka-box');
+    const input = form.querySelector('input');
+    const thread = hero.querySelector('.saka-thread');
+    const mark = hero.querySelector('.saka-avatar').innerHTML;
+    const history = [];
+    let busy = false;
+    // rotating examples in the search box
+    const examples = (input.dataset.ph || '').split('|').filter(Boolean);
+    let ex = 0;
+    if (examples.length) setInterval(() => { if (document.activeElement !== input && !input.value) { ex = (ex + 1) % examples.length; input.placeholder = examples[ex]; } }, 3200);
+
+    const add = (who, html) => {
+      const el = document.createElement('div');
+      el.className = `saka-msg ${who}`;
+      el.innerHTML = who === 'me' ? `<div class="bubble">${html}</div>` : `<span class="saka-avatar" aria-hidden="true">${mark}</span><div class="bubble"><b class="who">${BOT}</b>${html}</div>`;
+      thread.appendChild(el);
+      return el;
+    };
+    const pills = f => {
+      const out = [];
+      const lab = { master: S.master, partition: T.PARTITION, room: T.ROOM, bed: T.BED, studio: S.studio, oneBed: S.bedrooms(1), twoBed: S.bedrooms(2), flat: S.flat, holiday: S.homeTitle };
+      (f.types || []).forEach(x => lab[x] && out.push(lab[x]));
+      if (f.gender === 'LADIES') out.push(T.ladies); if (f.gender === 'MEN') out.push(T.men); if (f.gender === 'MIX') out.push(T.mix);
+      if (f.min && f.max) out.push(`${aed(f.min)} – ${aed(f.max)}`); else if (f.max) out.push(`${ar ? 'حتى' : 'up to'} ${aed(f.max)}`); else if (f.min) out.push(`${ar ? 'من' : 'from'} ${aed(f.min)}`);
+      if (f.now) out.push(S.now);
+      return out.length ? `<div class="saka-pills">${out.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+    };
+    const refiners = (q, f) => {
+      const opts = [];
+      if (!f.gender) opts.push([S.ladies, `${q} ${ar ? 'للسيدات فقط' : 'ladies only'}`]);
+      const top = f.max || 0;
+      const noBudget = q.replace(/(under|below|less than|up to|around|أقل من|اقل من|تحت|بحدود|في حدود|حوالي|لحد)?\s*(aed)?\s*[\d٠-٩][\d٠-٩,]*\s*(k|aed|درهم)?/gi, ' ').replace(/\s+/g, ' ').trim();
+      opts.push([S.cheaper, `${noBudget} ${ar ? 'أقل من' : 'under'} ${top ? Math.round(top * 0.85 / 50) * 50 : 1500}`]);
+      if (!f.now) opts.push([S.now, `${q} ${ar ? 'جاهز الآن' : 'ready now'}`]);
+      if (!(f.types || []).includes('master')) opts.push([S.withBath, `${ar ? 'ماستر روم' : 'master room'} ${q}`]);
+      return opts.slice(0, 3);
+    };
+    const ask = async q => {
+      q = q.trim();
+      if (!q || busy) return;
+      busy = true;
+      input.value = '';
+      add('me', esc(q));
+      const wait = add('bot', `<span class="saka-typing" aria-label="${S.thinking}"><i></i><i></i><i></i></span>`);
+      wait.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try {
+        const res = await fetch(`${API}/saka`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, lang: ar ? 'ar' : 'en', history }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || S.err);
+        history.push({ role: 'user', text: q }, { role: 'saka', text: data.reply });
+        const cards = (data.results || []).map(r => (r.listing === 'room' ? roomCard(r) : unitCard(r))).join('');
+        const more = data.more ? `<div class="small" style="opacity:.75;margin-top:6px">${S.more(data.more)}</div>` : '';
+        wait.querySelector('.bubble').innerHTML = `<b class="who">${BOT}</b>${esc(data.reply)}${pills(data.filters || {})}${more}`;
+        if (cards) {
+          const box = document.createElement('div');
+          box.className = 'grid g3 saka-results';
+          box.innerHTML = cards;
+          thread.appendChild(box);
+        }
+        const nav = document.createElement('div');
+        nav.className = 'saka-more';
+        nav.innerHTML = `${refiners(q, data.filters || {}).map(([l, nq]) => `<button type="button" class="btn btn-sm" data-q="${esc(nq)}">${esc(l)}</button>`).join('')}
+          <a class="btn btn-sm" target="_blank" rel="noopener" href="${wa(S.waAsk(q))}">${S.waBtn}</a>`;
+        thread.appendChild(nav);
+      } catch (e) {
+        wait.querySelector('.bubble').innerHTML = `<b class="who">${BOT}</b>${esc(e.message || S.err)} <a href="${wa(S.waAsk(q))}" target="_blank" rel="noopener" style="color:var(--sand)">WhatsApp</a>`;
+      } finally { busy = false; }
+    };
+    form.addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+    hero.addEventListener('click', e => {
+      const c = e.target.closest('[data-q]');
+      if (c) { ask(c.dataset.q); return; }
+      const r = e.target.closest('[data-room]');
+      if (r) { openModal(r.dataset.title, JSON.parse(r.dataset.room), 'shared'); return; }
+      const h = e.target.closest('[data-home]');
+      if (h) openModal(h.dataset.title, JSON.parse(h.dataset.home), h.dataset.kind || 'stay');
+    });
+    // ?q= in the link starts a search straight away (handy for ads and WhatsApp links)
+    const start = new URLSearchParams(location.search).get('q');
+    if (start) ask(start);
+  });
 })();
