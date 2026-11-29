@@ -1,4 +1,8 @@
 // website/src/layout.mjs — the frame around every page: head, header, footer, WhatsApp, enquiry modal
+import { readFileSync as _read } from 'node:fs';
+import { createHash as _hash } from 'node:crypto';
+// changes whenever site.css or site.js change, so browsers never mix new pages with an old script
+const ASSET_V = _hash('md5').update(['site.css', 'site.js'].map(f => _read(new URL(`../public/${f}`, import.meta.url))).join('')).digest('hex').slice(0, 8);
 export const WA_NUMBER = '971565913200';
 export const PHONE = '+971 56 591 3200';
 export const EMAIL = 'info@sakanly.com';
@@ -117,7 +121,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/${lang === 'ar' ? 'tajawal-arabic-400' : 'inter-latin-400'}-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/site.css?v=${ASSET_V}">
 <script type="application/ld+json">${JSON.stringify(org)}</script>
 ${page.schema ? `<script type="application/ld+json">${JSON.stringify(page.schema(lang))}</script>` : ''}
 </head>
@@ -174,7 +178,7 @@ ${page.body(lang)}
 </div></footer>
 <a class="wa-float" href="${wa(`${t('Hi Sakanly, I am on your website', 'مرحباً سكنلي، أنا على موقعكم')}${page.waTopic ? ` — ${page.waTopic(lang)}` : ''}`)}" target="_blank" rel="noopener" aria-label="WhatsApp">${icon.wa}</a>
 ${enquiryModal(lang)}
-<script src="/site.js" defer></script>
+<script src="/site.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
 }
