@@ -300,3 +300,12 @@ html[lang="ar"] .foot h4 { letter-spacing: 0; font-size: 16px; }
 
 .couple-price { font-size: 14px; color: var(--ink-3); margin-top: -4px; }
 .couple-price b { color: var(--navy); }
+
+/* Sukna across the Dubai market: partner listings and the "find it for me" request */
+.tag.sale { background: #e8eefb; color: #23407a; }
+.market-card .price small { font-weight: 400; }
+.saka-request { margin: 10px 0 4px; padding: 16px; border-radius: 16px; background: rgba(201,164,106,.14); border: 1px solid rgba(201,164,106,.5); display: grid; gap: 6px; max-width: 640px; }
+.saka-request b { font-size: 15px; }
+.saka-req-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.saka-req-row input:not(.hp) { flex: 1 1 160px; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(16,30,55,.18); font: inherit; background: #fff; color: #101e37; }
+.saka-req-row .btn { flex: 0 0 auto; }

@@ -1,7 +1,8 @@
 // sakanly.com — menu, live availability from the Sakanly system, and enquiry forms
 (() => {
   const API = window.SAKANLY_API || 'https://propos-production-e3ff566d.up.railway.app/api/public/site';
-  const PHOTO = (id, thumb) => `${API.replace(/\/site$/, '')}/photo/${id}${thumb ? '?size=thumb' : ''}`;
+  // our photos are ids served by the API; partner listings carry full https links
+  const PHOTO = (id, thumb) => (/^https:\/\//.test(id) ? id : `${API.replace(/\/site$/, '')}/photo/${id}${thumb ? '?size=thumb' : ''}`);
   const WA = '971565913200';
   const ar = document.documentElement.lang === 'ar';
   const T = ar ? {
@@ -174,11 +175,47 @@
     thinking: 'تبحث سكنة…', err: 'تعذّر الوصول إلى سكنة الآن. راسلنا على واتساب وسنساعدك فوراً.', more: n => `و${n} خيار آخر`,
     refine: 'ضيّق البحث:', cheaper: 'أرخص', ladies: 'للسيدات فقط', now: 'جاهز الآن', master: 'ماستر روم', withBath: 'بحمام خاص', studio: 'استوديو',
     waAsk: q => `مرحباً سكنلي، أبحث عن: ${q}`, waBtn: 'اسأل الفريق على واتساب', reset: 'بحث جديد', homeTitle: 'بيت عطلات', flat: 'شقة', bedrooms: n => n ? `${n} غرفة نوم` : 'استوديو',
+    partner: 'من شركاء سكنلي', ours: 'من سكنلي', forSale: 'للبيع', offPlan: 'على الخريطة', forRent: 'للإيجار', year: 'سنوياً', handover: 'التسليم', plan: 'خطة السداد', cheques: n => `${n} شيكات`, sqft: 'قدم²', furnished: 'مفروشة',
+    villa: 'فيلا', townhouse: 'تاون هاوس', penthouse: 'بنتهاوس', threeBed: '3 غرف', fourBed: '4+ غرف', buy: 'شراء', rent: 'إيجار',
+    reqTitle: 'دع وسطاء سكنلي يبحثون لك في السوق كله', reqSub: 'نرسل لك خيارات مناسبة على واتساب خلال 24 ساعة. مجاناً.', reqName: 'الاسم', reqPhone: 'رقم واتساب', reqGo: 'أرسل الطلب', reqDone: n => `شكراً ${n}! وصل طلبك لفريق سكنلي وسنتواصل معك على واتساب قريباً.`, reqAsk: 'ابحثوا لي في السوق',
   } : {
     thinking: 'Sukna is searching…', err: 'Sukna can’t be reached right now. Message us on WhatsApp and we’ll help straight away.', more: n => `and ${n} more`,
     refine: 'Narrow it down:', cheaper: 'Cheaper', ladies: 'Ladies only', now: 'Ready now', master: 'Master room', withBath: 'Private bathroom', studio: 'Studio',
     waAsk: q => `Hi Sakanly, I’m looking for: ${q}`, waBtn: 'Ask the team on WhatsApp', reset: 'New search', homeTitle: 'Holiday home', flat: 'Apartment', bedrooms: n => n ? `${n} bedroom${n > 1 ? 's' : ''}` : 'Studio',
+    partner: 'Sakanly partner listing', ours: 'Sakanly', forSale: 'For sale', offPlan: 'Off-plan', forRent: 'For rent', year: 'a year', handover: 'Handover', plan: 'Payment plan', cheques: n => `${n} cheques`, sqft: 'sq ft', furnished: 'Furnished',
+    villa: 'Villa', townhouse: 'Townhouse', penthouse: 'Penthouse', threeBed: '3 bedrooms', fourBed: '4+ bedrooms', buy: 'Buy', rent: 'Rent',
+    reqTitle: 'Let Sakanly’s brokers search the whole market for you', reqSub: 'We’ll WhatsApp you matching options within 24 hours. Free.', reqName: 'Name', reqPhone: 'WhatsApp number', reqGo: 'Send request', reqDone: n => `Thanks ${n}! Your request is with the Sakanly team and we’ll WhatsApp you shortly.`, reqAsk: 'Find it for me',
   };
+  const TYPE_NAME = { apartment: S.flat, studio: S.bedrooms(0), villa: S.villa, townhouse: S.townhouse, penthouse: S.penthouse, room: T.ROOM, partition: T.PARTITION, bed: T.BED, master: S.master };
+  // a home the team sourced from a partner, landlord or developer
+  const marketCard = m => {
+    const kind = TYPE_NAME[m.type] || S.flat;
+    const size = m.type === 'studio' || m.bedrooms === 0 ? S.bedrooms(0) : m.bedrooms ? `${S.bedrooms(m.bedrooms)} ${['villa', 'townhouse', 'penthouse'].includes(m.type) ? kind : ''}`.trim() : kind;
+    const title = m.title ? esc(m.title) : `${esc(size)}${m.building ? ` · ${esc(m.building)}` : ''}`;
+    const sale = m.purpose === 'SALE';
+    const per = { YEAR: S.year, MONTH: T.month, NIGHT: T.night }[m.pricePeriod] || '';
+    const facts = [m.sizeSqft && `${Number(m.sizeSqft).toLocaleString('en')} ${S.sqft}`, m.bathrooms && `${m.bathrooms} ${T.bath}`, m.furnished && S.furnished, !sale && m.cheques && S.cheques(m.cheques),
+      m.offPlan && m.handover && `${S.handover} ${m.handover}`, m.offPlan && m.paymentPlan && `${S.plan} ${m.paymentPlan}`].filter(Boolean);
+    const art = m.photos && m.photos.length
+      ? `<button class="art photo" data-gallery='${esc(JSON.stringify(m.photos))}' data-gtitle="${title}"><img src="${esc(PHOTO(m.photos[0], true))}" alt="${title}" loading="lazy"><span>${m.photos.length} ${T.photos}</span></button>`
+      : `<div class="art">${homeArt}</div>`;
+    const tag = sale ? (m.offPlan ? S.offPlan : S.forSale) : S.forRent;
+    const label = `${tag}: ${m.title || size}${m.building ? `, ${m.building}` : ''}, ${m.area}`;
+    return `<article class="card home-card market-card">${art}<div class="body">
+      <div class="small muted"><span class="tag ${sale ? 'sale' : 'now'}">${tag}</span> ${S.partner}</div><h3>${title}</h3>
+      <div class="where small muted">${esc([m.building && m.title ? m.building : '', m.developer, m.area].filter(Boolean).join(' · '))}</div>
+      <div class="price">${aed(m.price)} ${per ? `<small>${per}</small>` : ''}</div>
+      ${facts.length ? `<div class="small muted">${esc(facts.join(' · '))}</div>` : ''}
+      <div class="btns" style="margin-top:auto">
+        <button class="btn btn-primary btn-sm" data-home='${esc(JSON.stringify({ home: label, area: m.area || '', listing: m.id, purpose: sale ? 'buy' : 'rent' }))}' data-title="${esc(m.title || size)}" data-kind="${sale ? (m.offPlan ? 'offplan' : 'buy') : 'rent'}">${T.viewing}</button>
+        <a class="btn btn-sm" target="_blank" rel="noopener" href="${wa(`${T.waRoom} ${label}`)}">${T.ask}</a>
+      </div></div></article>`;
+  };
+  // the "we'll search the market for you" form, inside the chat
+  const requestForm = (q, f) => `<form class="saka-request" data-req='${esc(JSON.stringify({ request: q, purpose: f.purpose || 'rent', offPlan: f.offPlan ? 'yes' : '', area: (f.dldAreas || [])[0] || f.area || '', unitType: (f.types || []).join(', '), budget: f.max || '' }))}'>
+      <b>${S.reqTitle}</b><div class="small">${S.reqSub}</div>
+      <div class="saka-req-row"><input name="name" required minlength="2" maxlength="120" placeholder="${S.reqName}" autocomplete="name"><input name="phone" required type="tel" maxlength="40" placeholder="${S.reqPhone}" autocomplete="tel" dir="ltr">
+      <input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><button class="btn btn-sand btn-sm" type="submit">${S.reqGo}</button></div><div class="form-msg"></div></form>`;
   const unitCard = h => {
     const size = S.bedrooms(h.bedrooms);
     const title = `${size} · ${esc(h.building)}`;
@@ -216,7 +253,8 @@
     };
     const pills = f => {
       const out = [];
-      const lab = { master: S.master, partition: T.PARTITION, room: T.ROOM, bed: T.BED, studio: S.studio, oneBed: S.bedrooms(1), twoBed: S.bedrooms(2), flat: S.flat, holiday: S.homeTitle };
+      const lab = { master: S.master, partition: T.PARTITION, room: T.ROOM, bed: T.BED, studio: S.studio, oneBed: S.bedrooms(1), twoBed: S.bedrooms(2), threeBed: S.threeBed, fourBed: S.fourBed, flat: S.flat, holiday: S.homeTitle, villa: S.villa, townhouse: S.townhouse, penthouse: S.penthouse };
+      if (f.purpose === 'buy') out.push(f.offPlan ? S.offPlan : S.forSale);
       (f.types || []).forEach(x => lab[x] && out.push(lab[x]));
       if (f.gender === 'LADIES') out.push(T.ladies); if (f.gender === 'MEN') out.push(T.men); if (f.gender === 'MIX') out.push(T.mix);
       if (f.min && f.max) out.push(`${aed(f.min)} – ${aed(f.max)}`); else if (f.max) out.push(`${ar ? 'حتى' : 'up to'} ${aed(f.max)}`); else if (f.min) out.push(`${ar ? 'من' : 'from'} ${aed(f.min)}`);
@@ -225,6 +263,12 @@
     };
     const refiners = (q, f) => {
       const opts = [];
+      const home = f.purpose === 'buy' || (f.types || []).some(x => ['villa', 'townhouse', 'penthouse', 'twoBed', 'threeBed', 'fourBed'].includes(x)) || f.period === 'year';
+      if (home) {
+        if (f.purpose === 'buy' && !f.offPlan) opts.push([S.offPlan, `${q} ${ar ? 'على الخريطة' : 'off-plan'}`]);
+        if (f.max) opts.push([S.cheaper, `${q} ${ar ? 'أقل من' : 'under'} ${Math.round(f.max * 0.85 / 1000) * 1000}`]);
+        return opts;
+      }
       if (!f.gender) opts.push([S.ladies, `${q} ${ar ? 'للسيدات فقط' : 'ladies only'}`]);
       const top = f.max || 0;
       const noBudget = q.replace(/(under|below|less than|up to|around|أقل من|اقل من|تحت|بحدود|في حدود|حوالي|لحد)?\s*(aed)?\s*[\d٠-٩][\d٠-٩,]*\s*(k|aed|درهم)?/gi, ' ').replace(/\s+/g, ' ').trim();
@@ -246,7 +290,7 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || S.err);
         history.push({ role: 'user', text: q }, { role: 'saka', text: data.reply });
-        const cards = (data.results || []).map(r => (r.listing === 'room' ? roomCard(r) : unitCard(r))).join('');
+        const cards = (data.results || []).map(r => (r.listing === 'room' ? roomCard(r) : r.listing === 'market' ? marketCard(r) : unitCard(r))).join('');
         const more = data.more ? `<div class="small" style="opacity:.75;margin-top:6px">${S.more(data.more)}</div>` : '';
         wait.querySelector('.bubble').innerHTML = `<b class="who">${BOT}</b>${esc(data.reply)}${pills(data.filters || {})}${more}`;
         if (cards) {
@@ -259,15 +303,46 @@
         nav.className = 'saka-more';
         nav.innerHTML = `${refiners(q, data.filters || {}).map(([l, nq]) => `<button type="button" class="btn btn-sm" data-q="${esc(nq)}">${esc(l)}</button>`).join('')}
           <a class="btn btn-sm" target="_blank" rel="noopener" href="${wa(S.waAsk(q))}">${S.waBtn}</a>`;
+        if (data.offerRequest) nav.insertAdjacentHTML('afterbegin', `<button type="button" class="btn btn-sm btn-sand" data-req-open>${S.reqAsk}</button>`);
         thread.appendChild(nav);
+        if (data.offerRequest && !(data.results || []).length) {
+          const box = document.createElement('div');
+          box.innerHTML = requestForm(q, data.filters || {});
+          thread.appendChild(box.firstElementChild);
+          nav.querySelector('[data-req-open]')?.remove();
+        } else if (data.offerRequest) nav.dataset.req = JSON.stringify([q, data.filters || {}]);
       } catch (e) {
         wait.querySelector('.bubble').innerHTML = `<b class="who">${BOT}</b>${esc(e.message || S.err)} <a href="${wa(S.waAsk(q))}" target="_blank" rel="noopener" style="color:var(--sand)">WhatsApp</a>`;
       } finally { busy = false; }
     };
     form.addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+    thread.addEventListener('submit', async e => {
+      const rf = e.target.closest('.saka-request');
+      if (!rf) return;
+      e.preventDefault();
+      const btn = rf.querySelector('button[type=submit]');
+      const msg = rf.querySelector('.form-msg');
+      const fd = Object.fromEntries(new FormData(rf).entries());
+      btn.disabled = true; msg.className = 'form-msg';
+      try {
+        const r = await fetch(`${API}/leads`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'sukna', name: fd.name, phone: fd.phone, website: fd.website, details: JSON.parse(rf.dataset.req), page: location.pathname, lang: ar ? 'ar' : 'en' }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || T.sendErr);
+        rf.replaceWith(add('bot', esc(S.reqDone(fd.name.split(' ')[0]))));
+      } catch (err) { msg.textContent = err.message || T.sendErr; msg.className = 'form-msg err'; btn.disabled = false; }
+    });
     hero.addEventListener('click', e => {
       const c = e.target.closest('[data-q]');
       if (c) { ask(c.dataset.q); return; }
+      const o = e.target.closest('[data-req-open]');
+      if (o) {
+        const nav = o.closest('.saka-more');
+        const [rq, rf] = JSON.parse(nav.dataset.req || '["",{}]');
+        nav.insertAdjacentHTML('afterend', requestForm(rq, rf));
+        o.remove();
+        nav.nextElementSibling.querySelector('input[name=name]').focus();
+        return;
+      }
       const r = e.target.closest('[data-room]');
       if (r) { openModal(r.dataset.title, JSON.parse(r.dataset.room), 'shared'); return; }
       const h = e.target.closest('[data-home]');

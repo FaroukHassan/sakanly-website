@@ -67,12 +67,12 @@ export const pages = [
   <div class="saka-top">
     <div class="eyebrow">${t('Sakanly Real Estate · Dubai', 'سكنلي للعقارات · دبي')}</div>
     <h1>${t('Tell <em>Sukna</em> what you’re looking for.', 'أخبر <em>سكنة</em> عمّا تبحث عنه.')}</h1>
-    <p class="lead">${t('Sukna is Sakanly’s AI search. Describe the room or home you want in your own words, and Sukna finds what’s free right now, with real prices.', 'سكنة هي مساعدة البحث الذكية من سكنلي. صف الغرفة أو البيت الذي تريده بكلماتك، وستجد لك سكنة المتاح الآن وبأسعار حقيقية.')}</p>
+    <p class="lead">${t('Sukna is Sakanly’s AI property search for all of Dubai. Rent a room or a whole home, buy ready or off-plan: describe it in your own words and Sukna shows what’s available, what similar homes really cost from Dubai Land Department records, and has our brokers find the rest.', 'سكنة هي مساعدة البحث العقاري الذكية من سكنلي في كل دبي. إيجار غرفة أو بيت كامل، أو شراء جاهز أو على الخريطة: صف ما تريده بكلماتك وستعرض لك سكنة المتاح، والأسعار الحقيقية لبيوت مشابهة من سجلات دائرة الأراضي والأملاك، ويبحث وسطاؤنا عن الباقي.')}</p>
   </div>
   <form class="saka-box" role="search" autocomplete="off">
     <span class="saka-avatar" aria-hidden="true">${sakaMark}</span>
     <label class="sr" for="saka-q">${t('Ask Sukna', 'اسأل سكنة')}</label>
-    <input id="saka-q" name="q" type="search" maxlength="300" enterkeyhint="search" placeholder="${t('e.g. A partition in TECOM under AED 2,000 for ladies', 'مثلاً: بارتيشن في تيكوم أقل من 2,000 درهم للبنات')}" data-ph="${t('A master room with a balcony from December|A bed space, mixed, around AED 1,000|A studio in Business Bay|A one-bedroom for 6 months|A holiday home for a weekend', 'ماستر روم ببلكونة من ديسمبر|سرير في سكن مختلط بحدود 1,000 درهم|استوديو في الخليج التجاري|شقة غرفة وصالة لمدة 6 أشهر|بيت عطلات لنهاية الأسبوع')}">
+    <input id="saka-q" name="q" type="search" maxlength="300" enterkeyhint="search" placeholder="${t('e.g. A partition in TECOM under AED 2,000 for ladies', 'مثلاً: بارتيشن في تيكوم أقل من 2,000 درهم للبنات')}" data-ph="${t('A master room with a balcony from December|A 2-bedroom in JVC under AED 110k a year|Buy a 1-bedroom in Business Bay up to AED 1.5M|An off-plan villa in Dubai South|A studio in Dubai Marina|A holiday home for a weekend', 'ماستر روم ببلكونة من ديسمبر|شقة غرفتين في قرية جميرا أقل من 110 ألف سنوياً|شراء شقة غرفة وصالة في الخليج التجاري حتى 1.5 مليون|فيلا على الخريطة في دبي الجنوب|استوديو في دبي مارينا|بيت عطلات لنهاية الأسبوع')}">
     <button class="btn btn-sand saka-go" type="submit" aria-label="${t('Search', 'ابحث')}"><span>${t('Ask Sukna', 'اسأل سكنة')}</span>${sendIcon}</button>
   </form>
   <div class="saka-chips" aria-label="${t('Popular searches', 'عمليات بحث شائعة')}">
@@ -80,10 +80,11 @@ export const pages = [
       [t('Partition', 'بارتيشن'), t('A partition room', 'غرفة بارتيشن')],
       [t('Master room', 'ماستر روم'), t('A master room with private bathroom', 'ماستر روم بحمام خاص')],
       [t('Bed space', 'سرير'), t('A bed space', 'سرير في سكن مشترك')],
-      [t('Studio', 'استوديو'), t('A studio apartment', 'شقة استوديو')],
-      [t('1 Bedroom', 'غرفة وصالة'), t('A one-bedroom apartment', 'شقة غرفة وصالة')],
+      [t('Rent a home', 'إيجار شقة أو فيلا'), t('A one-bedroom apartment for a year', 'شقة غرفة وصالة إيجار سنوي')],
+      [t('Buy ready', 'شراء جاهز'), t('Buy a ready apartment', 'شراء شقة جاهزة')],
+      [t('Off-plan', 'على الخريطة'), t('Off-plan apartment from a developer', 'شقة على الخريطة من المطور')],
+      [t('Villa', 'فيلا'), t('A villa', 'فيلا')],
       [t('Ladies only', 'للسيدات فقط'), t('A room for ladies only', 'غرفة في سكن للسيدات فقط')],
-      [t('Under AED 2,000', 'أقل من 2,000 درهم'), t('A room under AED 2,000', 'غرفة أقل من 2,000 درهم')],
       [t('Holiday stay', 'إقامة عطلة'), t('A holiday home by the night', 'بيت عطلات بالليلة')],
     ].map(([label, q]) => `<button type="button" class="chip" data-q="${q}">${label}</button>`).join('')}
   </div>
